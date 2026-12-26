@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body{
+        color:black;
+        padding: 14px ;
+        margin:45;
+    }
+ .positive{color:blue;}
+ .negative{color:red;}
+ #count{font-size:larger;font-family: 'Times New Roman', Times, serif;}
+</style>
+<body>
+    <h1 id="count">0</h1>
+    <button id="reset">  reset </button>
+     <button id="minus"> - </button>
+      <button id="plus"> + </button>
+
+      <script>
+        const display =document.getElementById("count");
+           const plus =document.getElementById("plus");
+            const minus =document.getElementById("minus");
+        const reset =document.getElementById("reset");
+        
+         let count = 0;
+        
+         function update(){
+             display.textContent = count;
+      display.classList.toggle("positive", count > 0);
+      display.classList.toggle("negative", count < 0);      
+    }
+  
+
+
+    plus.addEventListener("click",() => {
+        count++;
+        update();
+
+    });
+
+    minus.addEventListener("click",() => {
+        count--;
+        update();
+
+    });
+
+    reset.addEventListener("click",() => {
+        count=0;
+        update();
+
+    });
+    
+      </script>
+</body>

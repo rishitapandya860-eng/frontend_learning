@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do List</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #f2f3f7; margin: 0; padding: 16px; }
+  main { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 16px #0001; }
+  h1 { margin-top: 0; }
+  form, li, footer { display: flex; gap: 8px; align-items: center; }
+  input:not([type=checkbox]) { flex: 1; min-width: 0; padding: 10px; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
+  button { padding: 8px 12px; font: inherit; border: 0; border-radius: 8px; background: #e8e9f0; cursor: pointer; }
+  button.primary, button.active { background: #4f46e5; color: #fff; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 8px 0; border-bottom: 1px solid #eee; }
+  li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li.done span { text-decoration: line-through; color: #888; }
+  footer { flex-wrap: wrap; justify-content: space-between; }
+  #empty { text-align: center; color: #888; }
+</style>
+</head>
+<body>
+<main>
+  <h1>To-Do</h1>
+  <form id="form">
+    <input id="task" placeholder="New task" aria-label="New task">
+    <button class="primary">Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p id="empty">Nothing here.</p>
+  <footer>
+    <span id="counter"></span>
+    <div id="filters">
+      <button data-filter="all">All</button>
+      <button data-filter="active">Active</button>
+      <button data-filter="done">Done</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let filter = "all";
+let todos = [];
+try { todos = JSON.parse(localStorage.getItem("todos")) || []; } catch {}
+
+function save() {
+  try { localStorage.setItem("todos", JSON.stringify(todos)); } catch {}
+}
+
+function el(tag, props) {
+  return Object.assign(document.createElement(tag), props);
+}
+
+function startEdit(todo, span) {
+  const field = el("input", { value: todo.text });
+  field.onkeydown = e => {
+    if (e.key === "Escape") field.value = todo.text;
+    if (e.key === "Enter" || e.key === "Escape") field.blur();
+  };
+  field.onblur = () => {
+    todo.text = field.value.trim() || todo.text;
+    save();
+    render();
+  };
+  span.replaceWith(field);
+  field.focus();
+}
+
+function render() {
+  const visible = todos.filter(t =>
+    filter === "all" || (filter === "done") === t.done);
+
+  $("list").replaceChildren(...visible.map(todo => {
+    const li = el("li", { className: todo.done ? "done" : "" });
+    const check = el("input", { type: "checkbox", checked: todo.done });
+    const span = el("span", { textContent: todo.text });
+    check.onchange = () => { todo.done = check.checked; save(); render(); };
+    const edit = el("button", { textContent: "Edit", onclick: () => startEdit(todo, span) });
+    const del = el("button", {
+      textContent: "Delete",
+      onclick: () => { todos = todos.filter(t => t !== todo); save(); render(); }
+    });
+    li.append(check, span, edit, del);
+    return li;
+  }));
+
+  const left = todos.filter(t => !t.done).length;
+  $("counter").textContent = `${left} item${left === 1 ? "" : "s"} left`;
+  $("empty").hidden = visible.length > 0;
+  document.querySelectorAll("#filters button").forEach(b =>
+    b.classList.toggle("active", b.dataset.filter === filter));
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const text = $("task").value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  $("task").value = "";
+  save();
+  render();
+};
+
+$("filters").onclick = e => {
+  if (!e.target.dataset.filter) return;
+  filter = e.target.dataset.filter;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

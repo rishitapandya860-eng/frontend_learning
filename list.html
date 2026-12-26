@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>To-Do List</title>
+<style>
+  .done span { text-decoration: line-through; color: gray; }
+  li { margin: 6px 0; }
+  button { margin-left: 6px; }
+  #filters .active { font-weight: bold; }
+</style>
+</head>
+<body>
+  <input id="task" placeholder="New task">
+  <button id="add">Add</button>
+
+  <div id="filters">
+    <button data-filter="all" class="active">All</button>
+    <button data-filter="active">Active</button>
+    <button data-filter="done">Done</button>
+  </div>
+
+  <ul id="list"></ul>
+  <p id="counter">0 items left</p>
+
+<script>
+const input = document.getElementById("task");
+const list = document.getElementById("list");
+const counter = document.getElementById("counter");
+const filterButtons = document.querySelectorAll("#filters button");
+let filter = "all";
+
+function update() {
+  let left = 0;
+  for (const li of list.children) {
+    const isDone = li.classList.contains("done");
+    if (!isDone) left++;
+    li.hidden = (filter === "active" && isDone) ||
+                (filter === "done" && !isDone);
+  }
+  counter.textContent = `${left} item${left === 1 ? "" : "s"} left`;
+}
+
+function makeButton(label, onClick) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = onClick;
+  return b;
+}
+
+function addTask() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  const done = makeButton("Done", () => {
+    const isDone = li.classList.toggle("done");
+    done.textContent = isDone ? "Undo" : "Done";
+    update();
+  });
+
+  const edit = makeButton("Edit", () => {
+    const updated = prompt("Edit task:", span.textContent);
+    if (updated !== null && updated.trim()) span.textContent = updated.trim();
+  });
+
+  const del = makeButton("Delete", () => {
+    li.remove();
+    update();
+  });
+
+  li.append(span, done, edit, del);
+  list.appendChild(li);
+  input.value = "";
+  update();
+}
+
+filterButtons.forEach(btn => {
+  btn.onclick = () => {
+    filter = btn.dataset.filter;
+    filterButtons.forEach(b => b.classList.toggle("active", b === btn));
+    update();
+  };
+});
+
+document.getElementById("add").onclick = addTask;
+input.addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+</script>
+</body>
+</html>
